@@ -1,5 +1,5 @@
 pipeline {
-    agent any
+    linux-agent
 
     stages {
         stage('Build') {
