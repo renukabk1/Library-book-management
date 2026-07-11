@@ -1,7 +1,8 @@
 pipeline {
-   agent any
+    agent any
 
     stages {
+
         stage('Build') {
             steps {
                 dir('librarybookmanagement') {
@@ -10,10 +11,35 @@ pipeline {
             }
         }
 
-        stage('Test') {
-            steps {
-                dir('librarybookmanagement') {
-                    sh 'mvn test'
+        stage('Parallel Tasks') {
+            parallel {
+
+                stage('Run Tests') {
+                    steps {
+                        dir('librarybookmanagement') {
+                            sh 'mvn test'
+                        }
+                    }
+                }
+
+                stage('Verify Project') {
+                    steps {
+                        dir('librarybookmanagement') {
+                            sh '''
+                                echo "Listing project files..."
+                                ls -l
+
+                                echo "Current Directory:"
+                                pwd
+
+                                echo "Java Version:"
+                                java -version
+
+                                echo "Maven Version:"
+                                mvn -version
+                            '''
+                        }
+                    }
                 }
             }
         }
@@ -30,6 +56,15 @@ pipeline {
     post {
         success {
             archiveArtifacts artifacts: 'librarybookmanagement/target/*.jar', fingerprint: true
+            echo 'Build Successful!'
+        }
+
+        failure {
+            echo 'Build Failed!'
+        }
+
+        always {
+            echo 'Pipeline execution completed.'
         }
     }
 }
