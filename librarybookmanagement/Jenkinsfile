@@ -2,43 +2,34 @@ pipeline {
     agent any
 
     stages {
-        stage('Checkout') {
-            steps {
-                echo 'Source code is checked out from GitHub'
-            }
-        }
-
         stage('Build') {
             steps {
-                sh 'mvn clean compile'
+                dir('librarybookmanagement') {
+                    sh 'mvn clean compile'
+                }
             }
         }
 
         stage('Test') {
             steps {
-                sh 'mvn test'
+                dir('librarybookmanagement') {
+                    sh 'mvn test'
+                }
             }
         }
 
         stage('Package') {
             steps {
-                sh 'mvn package'
+                dir('librarybookmanagement') {
+                    sh 'mvn package'
+                }
             }
         }
     }
 
     post {
         success {
-            archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
-            echo 'Build completed successfully!'
-        }
-
-        failure {
-            echo 'Build failed!'
-        }
-
-        always {
-            echo 'Pipeline execution finished.'
+            archiveArtifacts artifacts: 'librarybookmanagement/target/*.jar', fingerprint: true
         }
     }
 }
